@@ -42,20 +42,21 @@ dt, th { font-weight: 650; }
   background: linear-gradient(122deg, var(--cover) 53%, #153e43 100%);
   border-top: .35rem solid #7db69d;
 }
-.cover-inner { max-width: 87rem; margin: auto; padding: 1.6rem 3rem 1.8rem; }
+.cover-inner { max-width: 87rem; margin: auto; padding: 1rem 3rem 1.05rem; }
 .eyebrow {
   font-size: .72rem;
   font-weight: 700;
   letter-spacing: .135em;
   text-transform: uppercase;
 }
-.cover-label { color: #d6e5e2; margin-bottom: .9rem; }
+.cover-label { color: #d6e5e2; margin-bottom: .45rem; }
 .cover-label span { padding: 0 .45rem; color: #9dcbb6; }
 .cover-purpose { color: #acd6be; font-size: .9rem; font-weight: 700; }
 h1 {
   max-width: 66rem;
-  margin: 0 0 .58em;
-  font-size: clamp(1.8rem, 3.4vw, 2.85rem);
+  margin: 0 0 .45em;
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  line-height: 1.12;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
@@ -66,7 +67,7 @@ h1 {
   align-items: baseline;
   gap: .6rem 2rem;
   max-width: 71rem;
-  padding-top: 1.05rem;
+  padding-top: .55rem;
   border-top: 1px solid #55736f;
 }
 .cover-meta p { margin: 0; }
@@ -105,7 +106,7 @@ main h2 {
   align-items: baseline;
   gap: .7rem;
   border-top: 1px solid var(--line);
-  padding-top: 1.05rem;
+  padding-top: .55rem;
   margin: 2.6rem 0 .65em;
   font-size: clamp(1.85rem, 3.4vw, 3.1rem);
   letter-spacing: -.03em;
@@ -179,7 +180,7 @@ tbody tr:nth-child(odd) { background: #eff3ef; }
   .rail ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 }
 @media screen and (max-width: 39rem) {
-  .cover-inner { padding: 1.05rem 1.1rem 1.2rem; }
+  .cover-inner { padding: .85rem 1.1rem .9rem; }
   .author span { display: block; margin: .18rem 0 0; }
   .layout { padding-inline: 1.1rem; }
   .approach-grid, .feature-layout, .diagram-grid, .requirements-list { grid-template-columns: 1fr; }
@@ -207,7 +208,7 @@ tbody tr:nth-child(odd) { background: #eff3ef; }
   .cover-inner { padding-top: 3mm; }
   .cover-label, .cover-purpose, .cover-label span, .author span { color: var(--accent); }
   .cover-label { margin-bottom: 5mm; }
-  h1 { font-size: 23pt; max-width: 37ch; margin-bottom: 2.7mm; }
+  h1 { font-size: 23pt; line-height: 1.23; max-width: 37ch; margin-bottom: 2.7mm; }
   .cover-meta { border-color: var(--line); padding-top: 2mm; gap: 1mm 6mm; }
   main p { max-width: none; }
   main h2 {
