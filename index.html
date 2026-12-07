@@ -6,7 +6,7 @@
   <meta name="description" content="Technical reference for the expert and practitioner evaluation of a declarative, domain-owned Saga orchestration architecture.">
   <meta name="theme-color" content="#102b36">
   <title>A Reference Architecture for Declarative and Domain-Owned Saga Orchestration in Microservices</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#brief">Skip to the brief</a>
@@ -32,6 +32,7 @@
           <li><a href="#architecture"><span aria-hidden="true">04</span>Reference Architecture</a></li>
           <li><a href="#behavior"><span aria-hidden="true">05</span>Architectural Behavior</a></li>
           <li><a href="#requirements"><span aria-hidden="true">06</span>Architectural Requirements and Limitations</a></li>
+          <li><a href="#prototype"><span aria-hidden="true">07</span>Prototype and SagaFlow</a></li>
         </ol>
       </nav>
     </aside>
@@ -212,8 +213,14 @@
           </section>
       </div>
 
+      <section class="prototype" aria-labelledby="prototype">
+        <h2 id="prototype"><span class="section-number">07</span>Prototype and SagaFlow</h2>
+        <p>In the e-commerce prototype, Order, Return, and Procurement each coordinate their own Saga using SagaFlow, a reusable set of .NET libraries. Procurement invokes Order across domain boundaries, and the Python Notification Participant uses the same command and outcome contracts.</p>
+        <p class="prototype-links"><a href="https://github.com/kkaradag2/SagaFlow/tree/main/Sample">Prototype source on GitHub</a><a href="https://github.com/kkaradag2/SagaFlow">SagaFlow repository</a></p>
+      </section>
+
       <footer class="site-footer">
-        <p>Architecture and Figures 5.1–5.9 from Chapter 5 of Kemal Karadağ’s 2026 master’s thesis, Yeditepe University. Scope and limitations draw on Chapter 7.</p>
+        <p>Architecture and Figures 5.1–5.9 from Chapter 5 of Kemal Karadağ’s 2026 master’s thesis, Yeditepe University. The prototype and SagaFlow are described in Chapter 6. Scope and limitations draw on Chapter 7.</p>
       </footer>
     </main>
   </div>
