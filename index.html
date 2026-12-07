@@ -6,7 +6,7 @@
   <meta name="description" content="Technical reference for the expert and practitioner evaluation of a declarative, domain-owned Saga orchestration architecture.">
   <meta name="theme-color" content="#102b36">
   <title>A Reference Architecture for Declarative and Domain-Owned Saga Orchestration in Microservices</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#brief">Skip to the brief</a>
@@ -38,7 +38,7 @@
 
     <main id="brief">
       <div class="print-sheet intro">
-        <section class="problem-statement" aria-labelledby="problem">
+        <section aria-labelledby="problem">
           <h2 id="problem"><span class="section-number">01</span>Problem Statement</h2>
           <p>In a choreographed Saga, services react to events and the business flow is distributed across their handlers. Understanding the whole process may require tracing those interactions across services. External orchestration makes the flow explicit, while adding a separately operated runtime on which coordination depends.</p>
           <p>When process rules are embedded in application code, changes to step order or transitions can require code changes and recompilation. Where domains own their processes independently, relating those definitions and following their executions across service boundaries is a separate challenge, especially when there is no shared process model.</p>
