@@ -118,6 +118,7 @@ main h2 {
   letter-spacing: .07em;
 }
 main p { max-width: 77ch; }
+.problem-statement > p { max-width: none; }
 
 .approach-grid {
   display: grid;
