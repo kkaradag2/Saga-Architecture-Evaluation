@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Technical reference for the expert and practitioner evaluation of a declarative, domain-owned Saga orchestration architecture.">
+  <meta name="theme-color" content="#102b36">
+  <title>A Reference Architecture for Declarative and Domain-Owned Saga Orchestration in Microservices</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#brief">Skip to the brief</a>
+  <header class="cover">
+    <div class="cover-inner">
+      <p class="eyebrow cover-label">Yeditepe University <span aria-hidden="true">/</span> Master’s thesis · 2026</p>
+      <p class="eyebrow cover-purpose">Expert / Practitioner Evaluation</p>
+      <h1>A Reference Architecture for Declarative and Domain-Owned Saga Orchestration in Microservices</h1>
+      <div class="cover-meta">
+        <p class="author">Kemal Karadağ <span>Supervised by Prof. Dr. Mert Özkaya</span></p>
+        <p class="cover-note">Optional technical reference for evaluation participants.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <nav aria-labelledby="contents-label">
+        <h2 class="eyebrow" id="contents-label">Contents</h2>
+        <ol>
+          <li><a href="#problem"><span aria-hidden="true">01</span>Problem Statement</a></li>
+          <li><a href="#approach"><span aria-hidden="true">02</span>Proposed Approach</a></li>
+          <li><a href="#feature-model"><span aria-hidden="true">03</span>Feature Model</a></li>
+          <li><a href="#architecture"><span aria-hidden="true">04</span>Reference Architecture</a></li>
+          <li><a href="#behavior"><span aria-hidden="true">05</span>Architectural Behavior</a></li>
+          <li><a href="#requirements"><span aria-hidden="true">06</span>Architectural Requirements and Limitations</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="brief">
+      <div class="print-sheet intro">
+        <section aria-labelledby="problem">
+          <h2 id="problem"><span class="section-number">01</span>Problem Statement</h2>
+          <p>In a choreographed Saga, services react to events and the business flow is distributed across their handlers. Understanding the whole process may require tracing those interactions across services. External orchestration makes the flow explicit, while adding a separately operated runtime on which coordination depends.</p>
+          <p>When process rules are embedded in application code, changes to step order or transitions can require code changes and recompilation. Where domains own their processes independently, relating those definitions and following their executions across service boundaries is a separate challenge, especially when there is no shared process model.</p>
+        </section>
+
+        <section aria-labelledby="approach">
+          <h2 id="approach"><span class="section-number">02</span>Proposed Approach</h2>
+          <dl class="approach-grid">
+            <div><dt>Declarative Process Definition</dt><dd>Steps, commands, conditions, transitions, and compensation rules are defined independently of application code. Supported changes can be applied without recompilation when existing execution capabilities, business operations, and message contracts are preserved.</dd></div>
+            <div><dt>Local Orchestration</dt><dd>The local orchestration mechanism runs inside the process-owning microservice. Its lifecycle follows that service’s runtime.</dd></div>
+            <div><dt>Independent Process Ownership</dt><dd>Each process owner retains its definition, execution state, coordination decisions, and compensation responsibility. A domain can invoke another domain’s Saga while the target retains ownership of its execution.</dd></div>
+            <div><dt>Cross-Domain Process Visibility</dt><dd>Declared relationships support read-only discovery of independent definitions. Correlating related execution records yields a holistic view while execution and coordination remain with the individual domains.</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="print-sheet feature-sheet" aria-labelledby="feature-model">
+        <h2 id="feature-model"><span class="section-number">03</span>Feature Model</h2>
+        <div class="feature-layout">
+          <div>
+            <p>The feature model groups the architecture’s capabilities by responsibility. A filled circle marks a <strong>mandatory</strong> feature. An empty circle marks an <strong>optional</strong> feature. All six groups are mandatory. Independent Process Ownership is mandatory within Local Coordination. Cross-domain relationship definition, discovery, and process views are optional.</p>
+            <dl class="feature-list">
+              <div><dt>Declarative Process Definition</dt><dd>Specifies executable steps and the rules governing transitions and compensation.</dd></div>
+              <div><dt>Local Coordination</dt><dd>Initiates an owned Saga, selects steps, and makes progression and completion decisions.</dd></div>
+              <div><dt>Messaging Interaction</dt><dd>Exchanges asynchronous commands and outcomes with the metadata required for correlation.</dd></div>
+              <div><dt>Context and State Management</dt><dd>Maintains instance and step state, correlation identities, and the context needed to resume processing.</dd></div>
+              <div><dt>Consistency Management</dt><dd>Detects failures and coordinates compensation and local rollback where applicable.</dd></div>
+              <div><dt>Observability and Visibility</dt><dd>Makes process definitions readable and supports inspection of process structure and execution.</dd></div>
+            </dl>
+          </div>
+          <figure class="diagram">
+            <a class="diagram-link" href="assets/diagrams/5-1-feature-model.png" target="_blank" rel="noopener" aria-label="Open Figure 5.1, Feature model, at original size in a new tab">
+              <img src="assets/diagrams/5-1-feature-model.png" width="928" height="1112" alt="Feature tree grouping the architecture into six capabilities, with filled circles marking mandatory features and hollow circles marking optional features." decoding="async">
+              <span class="expand" aria-hidden="true">↗</span>
+            </a>
+            <figcaption><span>Figure 5.1</span><strong>Feature model</strong></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="architecture">
+        <div class="print-sheet structure-sheet">
+          <h2 id="architecture"><span class="section-number">04</span>Reference Architecture</h2>
+          <p>The <strong>Domain Starter Microservice</strong> executes its own business operations, decides when to initiate a Saga, and coordinates its process with an embedded Local Saga Orchestration Library. The <strong>Participant Microservice</strong> independently executes command-driven business operations and reports outcomes.</p>
+          <p>The two microservice roles, embedded local coordination, the Messaging Platform, and the Domain Starter Data Store are required. An API Gateway / Edge API, external systems, external logging and tracing, the Observability Adapter, and cross-domain interaction are optional. A Participant uses a Local Repository and Participant Data Store when its business operations require persistence. In Figure 5.2, solid lines show stakeholder interactions or mandatory system connections. Dashed lines show optional system connections.</p>
+          <p class="view-hint">Select any diagram to open it at its original resolution in a new tab.</p>
+          <div class="diagram-grid structure-diagrams">
+            <figure class="diagram">
+              <a class="diagram-link" href="assets/diagrams/5-2-system-context.png" target="_blank" rel="noopener" aria-label="Open Figure 5.2, System Context View, at original size in a new tab">
+                <img src="assets/diagrams/5-2-system-context.png" width="1934" height="1400" alt="The application boundary connects developers, operations engineers, and users to the application, with messaging required and logging, tracing, and external systems optional." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Figure 5.2</span><strong>System Context View</strong></figcaption>
+            </figure>
+            <figure class="diagram">
+              <a class="diagram-link" href="assets/diagrams/5-3-container-diagram.png" target="_blank" rel="noopener" aria-label="Open Figure 5.3, Container View, at original size in a new tab">
+                <img src="assets/diagrams/5-3-container-diagram.png" width="3198" height="2470" alt="Independently deployable Domain Starters and Participants exchange messages through the Messaging Platform. Each Domain Starter embeds orchestration and owns a data store." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Figure 5.3</span><strong>Container View</strong></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="print-sheet components-sheet">
+          <h3>Component responsibilities</h3>
+          <p>The Domain Starter’s Local Business Service implements domain operations and delegates process progression to the embedded library. Its Local Repository handles business data access. The library manages process coordination and execution-state persistence.</p>
+          <div class="diagram-grid components">
+            <figure class="diagram">
+              <a class="diagram-link" href="assets/diagrams/5-4-domain-starter-component.png" target="_blank" rel="noopener" aria-label="Open Figure 5.4, Domain Starter Microservice Component View, at original size in a new tab">
+                <img src="assets/diagrams/5-4-domain-starter-component.png" width="1735" height="1138" alt="The Domain Starter separates application components from its embedded orchestration library and connects them to local persistence, messaging, and optional telemetry." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Figure 5.4</span><strong>Domain Starter Microservice Component View</strong></figcaption>
+            </figure>
+            <figure class="diagram">
+              <a class="diagram-link" href="assets/diagrams/5-5-participant-component.png" target="_blank" rel="noopener" aria-label="Open Figure 5.5, Participant Microservice Component View, at original size in a new tab">
+                <img src="assets/diagrams/5-5-participant-component.png" width="3026" height="2082" alt="A command flows from the Messaging Adapter through consumption and validation to a local business operation. The Participant builds and publishes a correlated outcome." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Figure 5.5</span><strong>Participant Microservice Component View</strong></figcaption>
+            </figure>
+          </div>
+
+          <table>
+            <caption>Embedded Local Saga Orchestration Library</caption>
+            <thead><tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Process Definition Handler</th><td>Loads and validates definitions, manages declared relationships, and supports optional read-only discovery.</td></tr>
+              <tr><th scope="row">Local Saga Coordinator</th><td>Evaluates progression, selects steps, handles Saga invocations, and initiates failure handling when required.</td></tr>
+              <tr><th scope="row">Message Interaction Manager</th><td>Manages commands and outcomes, including cross-domain invocation messages where enabled.</td></tr>
+              <tr><th scope="row">Context and State Manager</th><td>Persists and retrieves Saga, step, and compensation state and maintains identifiers and execution context.</td></tr>
+              <tr><th scope="row">Consistency Manager</th><td>Coordinates failure handling, compensation, and rollback-related actions.</td></tr>
+              <tr><th scope="row">Messaging Adapter</th><td>Connects to the Messaging Platform and isolates transport-specific details from coordination.</td></tr>
+              <tr><th scope="row">Observability Adapter</th><td>Optionally exports logs, traces, and correlation information to external infrastructure.</td></tr>
+            </tbody>
+          </table>
+
+          <p class="participant-note"><strong>Participant command handling.</strong> The Command Consumer receives commands through the Messaging Adapter. The Command Validator checks structure, required fields, and correlation metadata. The Local Business Service executes the requested business or compensation operation. The Outcome Event Builder constructs a success or failure event with correlation metadata, and the Outcome Event Publisher sends it through the adapter. Transition and compensation decisions remain with the Domain Starter.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="behavior">
+        <div class="print-sheet local-sheet">
+          <h2 id="behavior"><span class="section-number">05</span>Architectural Behavior</h2>
+          <div class="diagram-grid behavior-grid">
+            <article>
+              <h3>Local Saga Execution</h3>
+              <p>After its local business operation succeeds, the Domain Starter creates a Saga instance if the request requires one. The coordinator selects steps from the definition, sends commands asynchronously, correlates outcomes to the instance and step, and updates state before evaluating the next transition.</p>
+              <figure class="diagram">
+                <a class="diagram-link" href="assets/diagrams/5-6-local-saga-execution.png" target="_blank" rel="noopener" aria-label="Open Figure 5.6, Local Saga Execution, at original size in a new tab">
+                  <img src="assets/diagrams/5-6-local-saga-execution.png" width="2010" height="2406" alt="The Domain Starter conditionally starts a Saga after its local operation, dispatches commands, and advances the Saga as correlated Participant outcomes arrive." decoding="async">
+                  <span class="expand" aria-hidden="true">↗</span>
+                </a>
+                <figcaption><span>Figure 5.6</span><strong>Local Saga Execution</strong></figcaption>
+              </figure>
+            </article>
+            <article>
+              <h3>Failure and Compensation</h3>
+              <p>When a failure outcome triggers compensation under the definition, the Domain Starter selects completed steps with compensation rules. It dispatches their compensation commands in reverse execution order, records their outcomes, and marks the Saga <em>Compensated</em> when all required compensation succeeds.</p>
+              <figure class="diagram">
+                <a class="diagram-link" href="assets/diagrams/5-7-local-saga-failure-and-compensation.png" target="_blank" rel="noopener" aria-label="Open Figure 5.7, Failure and Compensation, at original size in a new tab">
+                  <img src="assets/diagrams/5-7-local-saga-failure-and-compensation.png" width="2264" height="2556" alt="After the third Participant reports failure, the Domain Starter sends compensation commands to the two eligible Participants in reverse execution order." decoding="async">
+                  <span class="expand" aria-hidden="true">↗</span>
+                </a>
+                <figcaption><span>Figure 5.7</span><strong>Failure and Compensation</strong></figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+
+      </section>
+      <div class="print-sheet cross-sheet">
+          <section aria-labelledby="cross-domain">
+            <h3 id="cross-domain">Cross-domain interaction</h3>
+            <p>A declared <em>Related</em> relationship records a structural association. An explicit <em>Invokes</em> relationship permits invocation of a specified target process version. Application code initiates the actual invocation, and the library exchanges requests and outcomes asynchronously through the Messaging Platform.</p>
+            <div class="diagram-grid behavior-grid">
+              <article>
+                <h4>Cross-Domain Saga Invocation</h4>
+                <p>The target validates the invocation and persists an independent Saga instance. It owns that instance’s progression and compensation. The source records the target identity from acceptance and correlates the final outcome to its own step using the invocation and source Saga instance identifiers.</p>
+                <figure class="diagram">
+                  <a class="diagram-link" href="assets/diagrams/5-8-cross-domain-saga-invocation.png" target="_blank" rel="noopener" aria-label="Open Figure 5.8, Cross-Domain Saga Invocation, at original size in a new tab">
+                    <img src="assets/diagrams/5-8-cross-domain-saga-invocation.png" width="3798" height="4182" alt="A source Domain Starter sends an asynchronous invocation to a target, which persists its own Saga instance and returns acceptance and the final outcome." decoding="async">
+                    <span class="expand" aria-hidden="true">↗</span>
+                  </a>
+                  <figcaption><span>Figure 5.8</span><strong>Cross-Domain Saga Invocation</strong></figcaption>
+                </figure>
+              </article>
+              <article>
+                <h4>Cross-Domain Process Discovery</h4>
+                <p>The Process Definition Handler follows declared relationships through read-only access. It assembles a descriptive view from the retrieved definitions. Correlated execution records can enrich the view while coordination stays distributed across the owning domains. Discovery itself leaves definitions and execution state untouched.</p>
+                <figure class="diagram">
+                  <a class="diagram-link" href="assets/diagrams/5-9-cross-domain-process-discovery.png" target="_blank" rel="noopener" aria-label="Open Figure 5.9, Cross-Domain Process Discovery, at original size in a new tab">
+                    <img src="assets/diagrams/5-9-cross-domain-process-discovery.png" width="3270" height="2664" alt="An operations request starts a read-only traversal from Domain Starter A through related definitions owned by B and C, producing a holistic process view." decoding="async">
+                    <span class="expand" aria-hidden="true">↗</span>
+                  </a>
+                  <figcaption><span>Figure 5.9</span><strong>Cross-Domain Process Discovery</strong></figcaption>
+                </figure>
+              </article>
+            </div>
+          </section>
+
+          <section class="requirements" aria-labelledby="requirements">
+            <h2 id="requirements"><span class="section-number">06</span>Architectural Requirements and Limitations</h2>
+            <dl class="requirements-list">
+              <div><dt>Messaging and persistent state</dt><dd>Asynchronous infrastructure carries commands, outcomes, and any cross-domain invocation traffic. The owning service persists and retrieves its Saga execution state. Its embedded coordinator runs as part of the service’s lifecycle.</dd></div>
+              <div><dt>Definitions and compatibility</dt><dd>Validate definitions before execution and manage their version identifiers. Preserve message contracts and correlation metadata across services. Participants can use heterogeneous implementation technologies by conforming to those contracts.</dd></div>
+              <div><dt>Remote visibility and access</dt><dd>The source shows the latest remote invocation state it has observed. The remote Saga can progress before a new observation arrives. Authentication and authorization for cross-domain discovery remain open design issues.</dd></div>
+              <div><dt>Migration and production evaluation</dt><dd>Concurrent execution across versions and migration of active Saga instances to new definitions are outside the thesis scope. Production performance and scalability were outside the evaluation scope.</dd></div>
+            </dl>
+          </section>
+      </div>
+
+      <footer class="site-footer">
+        <p>Architecture and Figures 5.1–5.9 from Chapter 5 of Kemal Karadağ’s 2026 master’s thesis, Yeditepe University. Scope and limitations draw on Chapter 7.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

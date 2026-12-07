@@ -1,0 +1,13 @@
+# Keep local previews and research material out of version control.
+preview/
+screenshots/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+.env
+.env.*
+Thumbs.db
+.DS_Store
