@@ -49,7 +49,13 @@ dt, th { font-weight: 650; }
   letter-spacing: .135em;
   text-transform: uppercase;
 }
-.cover-label { color: #d6e5e2; margin-bottom: .45rem; }
+.cover-top { display: flex; justify-content: space-between; align-items: center; gap: .35rem .75rem; margin-bottom: .45rem; }
+.cover-label { color: #d6e5e2; margin: 0; }
+.language-switch { display: flex; flex: none; align-items: center; gap: .12rem; font-size: .75rem; font-weight: 700; }
+.language-switch > * { padding: .26rem .42rem; border-radius: .25rem; line-height: 1.1; }
+.language-switch [aria-current] { background: #d7eee1; color: var(--cover); }
+.language-switch a { color: #edf5f2; text-underline-offset: .18em; }
+.language-switch a:hover { background: #315656; }
 .cover-label span { padding: 0 .45rem; color: #9dcbb6; }
 .cover-purpose { color: #acd6be; font-size: .9rem; font-weight: 700; }
 h1 {
@@ -199,7 +205,13 @@ tbody tr:nth-child(odd) { background: #eff3ef; }
   @bottom-left { content: "Saga Architecture Evaluation"; font: 8pt "Segoe UI", sans-serif; color: #50646a; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI", sans-serif; color: #50646a; }
 }
+@page brief-tr {
+  @bottom-left { content: "Saga Mimarisi Değerlendirmesi"; }
+}
 @media print {
+  html[lang="tr"] body { page: brief-tr; }
+  .cover-top { display: block; margin-bottom: 0; }
+  .language-switch { display: none; }
   :root { background: white; color: #172c34; font-size: 10.5pt; line-height: 1.36; }
   body { margin: 0; }
   p { margin-bottom: 2.6mm; orphans: 2; widows: 2; }

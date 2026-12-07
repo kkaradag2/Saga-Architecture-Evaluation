@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deklaratif ve alan sahipliğine dayalı Saga orkestrasyonu için uzman ve uygulayıcı değerlendirmesine yönelik teknik başvuru metni.">
+  <meta name="theme-color" content="#102b36">
+  <title>Mikroservislerde Deklaratif ve Alan Sahipliğine Dayalı Saga Orkestrasyonu İçin Bir Referans Mimari</title>
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="stylesheet" href="../styles.css?v=7">
+</head>
+<body>
+  <a class="skip-link" href="#brief">Mimari özete geç</a>
+  <header class="cover">
+    <div class="cover-inner">
+      <div class="cover-top">
+        <p class="eyebrow cover-label">Yeditepe Üniversitesi <span aria-hidden="true">/</span> Yüksek lisans tezi · 2026</p>
+        <nav class="language-switch" aria-label="Dil">
+          <a href="../index.html" lang="en" hreflang="en" aria-label="English">EN</a>
+          <span aria-current="page" lang="tr" aria-label="Türkçe">TR</span>
+        </nav>
+      </div>
+      <h1>Mikroservislerde Deklaratif ve Alan Sahipliğine Dayalı Saga Orkestrasyonu İçin Bir Referans Mimari</h1>
+      <div class="cover-meta">
+        <p class="author">Kemal Karadağ <span>Tez danışmanı Prof. Dr. Mert Özkaya</span></p>
+        <p class="cover-purpose">Uzman / Uygulayıcı Değerlendirmesi</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <nav aria-labelledby="contents-label">
+        <h2 class="eyebrow" id="contents-label">İçindekiler</h2>
+        <ol>
+          <li><a href="#problem"><span aria-hidden="true">01</span>Problem Tanımı</a></li>
+          <li><a href="#approach"><span aria-hidden="true">02</span>Önerilen Yaklaşım</a></li>
+          <li><a href="#feature-model"><span aria-hidden="true">03</span>Özellik Modeli</a></li>
+          <li><a href="#architecture"><span aria-hidden="true">04</span>Referans Mimari</a></li>
+          <li><a href="#behavior"><span aria-hidden="true">05</span>Mimari Davranış</a></li>
+          <li><a href="#requirements"><span aria-hidden="true">06</span>Mimari Gereksinimler ve Sınırlamalar</a></li>
+          <li><a href="#prototype"><span aria-hidden="true">07</span>Prototip ve SagaFlow</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="brief">
+      <div class="print-sheet intro">
+        <section aria-labelledby="problem">
+          <h2 id="problem"><span class="section-number">01</span>Problem Tanımı</h2>
+          <p>Koreografiye dayalı bir Saga’da servisler olaylara tepki verir ve iş akışı olay işleyicilerine dağılır. Süreci bütün olarak anlamak için servisler arasındaki etkileşimleri izlemek gerekebilir. Harici orkestrasyon iş akışını belirginleştirir ve koordinasyonun bağlı olduğu, ayrı işletilen bir çalışma ortamı ekler.</p>
+          <p>Süreç kuralları uygulama koduna gömüldüğünde, adım sırasını veya geçişleri değiştirmek kod değişikliği ve yeniden derleme gerektirebilir. Alanlar kendi süreçlerinin sahibiyse, özellikle ortak bir süreç modeli bulunmadığında, tanımlar arasında ilişki kurmak ve yürütmeyi servis sınırları boyunca izlemek ayrı bir zorluktur.</p>
+        </section>
+
+        <section aria-labelledby="approach">
+          <h2 id="approach"><span class="section-number">02</span>Önerilen Yaklaşım</h2>
+          <dl class="approach-grid">
+            <div><dt>Deklaratif Süreç Tanımı</dt><dd>Adımlar, komutlar, koşullar, geçişler ve telafi kuralları uygulama kodundan bağımsız tanımlanır. Mevcut yürütme yetenekleri, iş işlemleri ve mesaj sözleşmeleri korunduğunda desteklenen değişiklikler yeniden derleme gerektirmeden uygulanabilir.</dd></div>
+            <div><dt>Yerel Orkestrasyon</dt><dd>Yerel orkestrasyon mekanizması süreci sahiplenen mikroservisin içinde çalışır. Yaşam döngüsü bu servisin çalışma süresine bağlıdır.</dd></div>
+            <div><dt>Bağımsız Süreç Sahipliği</dt><dd>Her süreç sahibi kendi tanımını, yürütme durumunu, koordinasyon kararlarını ve telafi sorumluluğunu elinde tutar. Bir alan başka bir alanın Saga’sını çağırabilir. Çağrılan Saga’nın yürütme sorumluluğu hedef alanda kalır.</dd></div>
+            <div><dt>Alanlar Arası Süreç Görünürlüğü</dt><dd>Tanımlanan ilişkiler, bağımsız süreç tanımlarının salt okunur biçimde keşfedilmesini sağlar. İlgili yürütme kayıtları ilişkilendirilerek bütünsel bir görünüm elde edilir. Yürütme ve koordinasyon, süreçlerin sahibi olan alanlarda kalır.</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="print-sheet feature-sheet" aria-labelledby="feature-model">
+        <h2 id="feature-model"><span class="section-number">03</span>Özellik Modeli</h2>
+        <div class="feature-layout">
+          <div>
+            <p>Özellik modeli, mimarinin yeteneklerini sorumluluklarına göre gruplar. Dolu daire <strong>zorunlu</strong> bir özelliği gösterir. Boş daire <strong>isteğe bağlı</strong> bir özelliği gösterir. Altı grubun tamamı zorunludur. Yerel Koordinasyon kapsamında Bağımsız Süreç Sahipliği zorunludur. Alanlar arası ilişki tanımlama, keşif ve süreç görünümleri isteğe bağlıdır.</p>
+            <dl class="feature-list">
+              <div><dt>Deklaratif Süreç Tanımı</dt><dd>Yürütülebilir adımları ve geçiş ile telafi kurallarını tanımlar.</dd></div>
+              <div><dt>Yerel Koordinasyon</dt><dd>Sahip olunan Saga’yı başlatır, adımları seçer ve ilerleme ile tamamlanma kararlarını verir.</dd></div>
+              <div><dt>Mesajlaşma Etkileşimi</dt><dd>Asenkron komutları ve sonuçları ilişkilendirme için gerekli üst verilerle birlikte iletir.</dd></div>
+              <div><dt>Bağlam ve Durum Yönetimi</dt><dd>Saga örneği ve adım durumlarını, ilişkilendirme kimliklerini ve yürütmeyi sürdürmek için gerekli bağlamı yönetir.</dd></div>
+              <div><dt>Tutarlılık Yönetimi</dt><dd>Hataları algılar, telafiyi ve gerektiğinde yerel geri alma işlemlerini koordine eder.</dd></div>
+              <div><dt>Gözlemlenebilirlik ve Görünürlük</dt><dd>Süreç tanımlarını okunabilir kılar, süreç yapısının ve yürütmenin incelenmesini destekler.</dd></div>
+            </dl>
+          </div>
+          <figure class="diagram">
+            <a class="diagram-link" href="../assets/diagrams/5-1-feature-model.png" target="_blank" rel="noopener" aria-label="Şekil 5.1 (Özellik modeli) özgün boyutunda yeni sekmede açılsın">
+              <img src="../assets/diagrams/5-1-feature-model.png" width="928" height="1112" alt="Mimariyi altı yetenek grubuna ayıran özellik ağacı. Dolu daireler zorunlu, boş daireler isteğe bağlı özellikleri gösterir." decoding="async">
+              <span class="expand" aria-hidden="true">↗</span>
+            </a>
+            <figcaption><span>Şekil 5.1</span><strong>Özellik modeli</strong></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="architecture">
+        <div class="print-sheet structure-sheet">
+          <h2 id="architecture"><span class="section-number">04</span>Referans Mimari</h2>
+          <p>Süreci sahiplenen <strong>Alan Başlatıcı Mikroservis</strong> kendi iş işlemlerini yürütür, Saga’nın ne zaman başlayacağına karar verir ve gömülü Yerel Saga Orkestrasyon Kütüphanesi ile süreci koordine eder. <strong>Katılımcı Mikroservis</strong> komutlara karşılık gelen iş işlemlerini bağımsız yürütür ve sonuçlarını bildirir.</p>
+          <p>Her iki mikroservis rolü, gömülü yerel koordinasyon, Mesajlaşma Platformu ve Alan Başlatıcı Veri Deposu zorunludur. API Ağ Geçidi / Edge API, dış sistemler, harici günlükleme ve izleme, Gözlemlenebilirlik Bağdaştırıcısı ve alanlar arası etkileşim isteğe bağlıdır. İş işlemleri kalıcılık gerektirdiğinde katılımcı, Yerel Depo ve Katılımcı Veri Deposu kullanır. Şekil 5.2’de düz çizgiler paydaş etkileşimlerini veya zorunlu sistem bağlantılarını, kesik çizgiler ise isteğe bağlı sistem bağlantılarını gösterir.</p>
+          <p class="view-hint">Bir diyagramı özgün çözünürlüğünde yeni sekmede açmak için diyagramı seçin.</p>
+          <div class="diagram-grid structure-diagrams">
+            <figure class="diagram">
+              <a class="diagram-link" href="../assets/diagrams/5-2-system-context.png" target="_blank" rel="noopener" aria-label="Şekil 5.2 (Sistem Bağlamı Görünümü) özgün boyutunda yeni sekmede açılsın">
+                <img src="../assets/diagrams/5-2-system-context.png" width="1934" height="1400" alt="Uygulama sınırı, geliştiriciler, operasyon mühendisleri ve kullanıcılar ile uygulamanın ilişkilerini gösterir. Mesajlaşma zorunlu, günlükleme, izleme ve dış sistemler isteğe bağlıdır." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Şekil 5.2</span><strong>Sistem Bağlamı Görünümü</strong></figcaption>
+            </figure>
+            <figure class="diagram">
+              <a class="diagram-link" href="../assets/diagrams/5-3-container-diagram.png" target="_blank" rel="noopener" aria-label="Şekil 5.3 (Konteyner Görünümü) özgün boyutunda yeni sekmede açılsın">
+                <img src="../assets/diagrams/5-3-container-diagram.png" width="3198" height="2470" alt="Bağımsız dağıtılabilen Alan Başlatıcılar ve Katılımcılar, Mesajlaşma Platformu üzerinden haberleşir. Her Alan Başlatıcı, gömülü orkestrasyona ve kendi veri deposuna sahiptir." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Şekil 5.3</span><strong>Konteyner Görünümü</strong></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="print-sheet components-sheet">
+          <h3>Bileşenlerin sorumlulukları</h3>
+          <p>Alan Başlatıcının Yerel İş Servisi, alana özgü işlemleri gerçekleştirir ve sürecin ilerletilmesini gömülü kütüphaneye devreder. Yerel Depo, iş verilerine erişimi yönetir. Kütüphane, süreci koordine eder ve yürütme durumunu kalıcı olarak saklar.</p>
+          <div class="diagram-grid components">
+            <figure class="diagram">
+              <a class="diagram-link" href="../assets/diagrams/5-4-domain-starter-component.png" target="_blank" rel="noopener" aria-label="Şekil 5.4 (Alan Başlatıcı Mikroservis Bileşen Görünümü) özgün boyutunda yeni sekmede açılsın">
+                <img src="../assets/diagrams/5-4-domain-starter-component.png" width="1735" height="1138" alt="Alan Başlatıcı, uygulama bileşenlerini gömülü orkestrasyon kütüphanesinden ayırır. Bileşenler yerel veri deposuna, mesajlaşmaya ve isteğe bağlı telemetriye bağlanır." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Şekil 5.4</span><strong>Alan Başlatıcı Mikroservis Bileşen Görünümü</strong></figcaption>
+            </figure>
+            <figure class="diagram">
+              <a class="diagram-link" href="../assets/diagrams/5-5-participant-component.png" target="_blank" rel="noopener" aria-label="Şekil 5.5 (Katılımcı Mikroservis Bileşen Görünümü) özgün boyutunda yeni sekmede açılsın">
+                <img src="../assets/diagrams/5-5-participant-component.png" width="3026" height="2082" alt="Komut, Mesajlaşma Bağdaştırıcısından alınıp doğrulanarak yerel iş işlemine ulaşır. Katılımcı, ilişkilendirilebilen bir sonuç oluşturur ve yayımlar." decoding="async">
+                <span class="expand" aria-hidden="true">↗</span>
+              </a>
+              <figcaption><span>Şekil 5.5</span><strong>Katılımcı Mikroservis Bileşen Görünümü</strong></figcaption>
+            </figure>
+          </div>
+
+          <table>
+            <caption>Gömülü Yerel Saga Orkestrasyon Kütüphanesi</caption>
+            <thead><tr><th scope="col">Bileşen</th><th scope="col">Sorumluluk</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Süreç Tanımı İşleyicisi</th><td>Tanımları yükler ve doğrular, tanımlanan ilişkileri yönetir ve isteğe bağlı salt okunur keşfi destekler.</td></tr>
+              <tr><th scope="row">Yerel Saga Koordinatörü</th><td>Sürecin ilerleyişini değerlendirir, adımları seçer, Saga çağrılarını yönetir ve gerektiğinde hata işlemeyi başlatır.</td></tr>
+              <tr><th scope="row">Mesaj Etkileşim Yöneticisi</th><td>Komutları, sonuçları ve etkin olduğunda alanlar arası çağrı mesajlarını yönetir.</td></tr>
+              <tr><th scope="row">Bağlam ve Durum Yöneticisi</th><td>Saga, adım ve telafi durumunu kalıcı olarak saklar ve geri okur. Kimlikleri ve yürütme bağlamını yönetir.</td></tr>
+              <tr><th scope="row">Tutarlılık Yöneticisi</th><td>Hata işleme, telafi ve geri alma işlemlerini koordine eder.</td></tr>
+              <tr><th scope="row">Mesajlaşma Bağdaştırıcısı</th><td>Mesajlaşma Platformuna bağlanır ve iletişim altyapısına özgü ayrıntıları koordinasyondan ayırır.</td></tr>
+              <tr><th scope="row">Gözlemlenebilirlik Bağdaştırıcısı</th><td>İsteğe bağlı olarak günlük kayıtlarını, izleri ve ilişkilendirme bilgilerini harici altyapıya aktarır.</td></tr>
+            </tbody>
+          </table>
+
+          <p class="participant-note"><strong>Katılımcının komut işleme akışı.</strong> Komut Tüketicisi, komutları Mesajlaşma Bağdaştırıcısı üzerinden alır. Komut Doğrulayıcısı yapıyı, zorunlu alanları ve ilişkilendirme üst verilerini denetler. Yerel İş Servisi istenen iş veya telafi işlemini yürütür. Sonuç Olayı Oluşturucusu, sonucu ilişkilendirme üst verileriyle birlikte başarı veya hata olayı olarak oluşturur. Sonuç Olayı Yayımlayıcısı olayı bağdaştırıcı üzerinden gönderir. Geçiş ve telafi kararlarını Alan Başlatıcı verir.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="behavior">
+        <div class="print-sheet local-sheet">
+          <h2 id="behavior"><span class="section-number">05</span>Mimari Davranış</h2>
+          <div class="diagram-grid behavior-grid">
+            <article>
+              <h3>Yerel Saga Yürütme</h3>
+              <p>Yerel iş işlemi başarıyla tamamlandıktan sonra, istek gerektiriyorsa Alan Başlatıcı bir Saga örneği oluşturur. Koordinatör tanımdan adımları seçer, komutları asenkron gönderir, sonuçları örnek ve adımla ilişkilendirir ve sonraki geçişi değerlendirmeden önce durumu günceller.</p>
+              <figure class="diagram">
+                <a class="diagram-link" href="../assets/diagrams/5-6-local-saga-execution.png" target="_blank" rel="noopener" aria-label="Şekil 5.6 (Yerel Saga Yürütme) özgün boyutunda yeni sekmede açılsın">
+                  <img src="../assets/diagrams/5-6-local-saga-execution.png" width="2010" height="2406" alt="Alan Başlatıcı, yerel iş işleminden sonra koşula bağlı olarak Saga’yı başlatır, komutları gönderir ve ilgili katılımcı sonuçları geldikçe Saga’yı ilerletir." decoding="async">
+                  <span class="expand" aria-hidden="true">↗</span>
+                </a>
+                <figcaption><span>Şekil 5.6</span><strong>Yerel Saga Yürütme</strong></figcaption>
+              </figure>
+            </article>
+            <article>
+              <h3>Hata ve Telafi</h3>
+              <p>Bir hata sonucu süreç tanımı uyarınca telafiyi tetiklediğinde Alan Başlatıcı, telafi kuralı bulunan tamamlanmış adımları seçer. Telafi komutlarını yürütmenin ters sırasıyla gönderir ve sonuçları kaydeder. Gerekli tüm telafi işlemleri başarılı olduğunda Saga’nın durumunu <em>Compensated</em> olarak işaretler.</p>
+              <figure class="diagram">
+                <a class="diagram-link" href="../assets/diagrams/5-7-local-saga-failure-and-compensation.png" target="_blank" rel="noopener" aria-label="Şekil 5.7 (Hata ve Telafi) özgün boyutunda yeni sekmede açılsın">
+                  <img src="../assets/diagrams/5-7-local-saga-failure-and-compensation.png" width="2264" height="2556" alt="Üçüncü katılımcı hatayı bildirdiğinde Alan Başlatıcı, telafiye uygun iki katılımcıya yürütmenin ters sırasıyla telafi komutları gönderir." decoding="async">
+                  <span class="expand" aria-hidden="true">↗</span>
+                </a>
+                <figcaption><span>Şekil 5.7</span><strong>Hata ve Telafi</strong></figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+
+      </section>
+      <div class="print-sheet cross-sheet">
+          <section aria-labelledby="cross-domain">
+            <h3 id="cross-domain">Alanlar arası etkileşim</h3>
+            <p>Tanımlanan bir <em>Related</em> ilişkisi yapısal bir bağlantıyı ifade eder. Açıkça tanımlanan bir <em>Invokes</em> ilişkisi, hedef sürecin belirtilen sürümünün çağrılmasına izin verir. Çağrıyı uygulama kodu başlatır. Kütüphane istekleri ve sonuçları Mesajlaşma Platformu üzerinden asenkron olarak iletir.</p>
+            <div class="diagram-grid behavior-grid">
+              <article>
+                <h4>Alanlar Arası Saga Çağrısı</h4>
+                <p>Hedef, çağrıyı doğrular ve bağımsız bir Saga örneğini kalıcı olarak saklar. Örneğin ilerlemesi ve telafisi hedefin sorumluluğundadır. Kaynak, kabul mesajındaki hedef örneğinin kimliğini kaydeder. Sonucu, çağrı kimliği ve kaynak Saga örneğinin kimliğiyle kendi adımına bağlar.</p>
+                <figure class="diagram">
+                  <a class="diagram-link" href="../assets/diagrams/5-8-cross-domain-saga-invocation.png" target="_blank" rel="noopener" aria-label="Şekil 5.8 (Alanlar Arası Saga Çağrısı) özgün boyutunda yeni sekmede açılsın">
+                    <img src="../assets/diagrams/5-8-cross-domain-saga-invocation.png" width="3798" height="4182" alt="Kaynak Alan Başlatıcı, hedefe asenkron bir çağrı gönderir. Hedef kendi Saga örneğini kalıcı olarak saklar ve kabul mesajını ve nihai sonucu ayrı ayrı geri gönderir." decoding="async">
+                    <span class="expand" aria-hidden="true">↗</span>
+                  </a>
+                  <figcaption><span>Şekil 5.8</span><strong>Alanlar Arası Saga Çağrısı</strong></figcaption>
+                </figure>
+              </article>
+              <article>
+                <h4>Alanlar Arası Süreç Keşfi</h4>
+                <p>Süreç Tanımı İşleyicisi, tanımlanan ilişkileri salt okunur erişimle izler ve ulaştığı tanımlardan açıklayıcı bir görünüm oluşturur. İlişkilendirilen yürütme kayıtları bu görünümü zenginleştirir. Koordinasyon süreçlerin sahibi olan alanlarda kalır. Keşif, tanımları ve yürütme durumunu değiştirmez.</p>
+                <figure class="diagram">
+                  <a class="diagram-link" href="../assets/diagrams/5-9-cross-domain-process-discovery.png" target="_blank" rel="noopener" aria-label="Şekil 5.9 (Alanlar Arası Süreç Keşfi) özgün boyutunda yeni sekmede açılsın">
+                    <img src="../assets/diagrams/5-9-cross-domain-process-discovery.png" width="3270" height="2664" alt="Operasyon isteği, Alan Başlatıcı A’dan başlayarak B ve C’nin ilişkili tanımlarını salt okunur biçimde izler ve bütünsel bir süreç görünümü oluşturur." decoding="async">
+                    <span class="expand" aria-hidden="true">↗</span>
+                  </a>
+                  <figcaption><span>Şekil 5.9</span><strong>Alanlar Arası Süreç Keşfi</strong></figcaption>
+                </figure>
+              </article>
+            </div>
+          </section>
+
+          <section class="requirements" aria-labelledby="requirements">
+            <h2 id="requirements"><span class="section-number">06</span>Mimari Gereksinimler ve Sınırlamalar</h2>
+            <dl class="requirements-list">
+              <div><dt>Mesajlaşma ve durumun kalıcı olarak saklanması</dt><dd>Asenkron altyapı komutları, sonuçları ve varsa alanlar arası çağrıları taşır. Süreç sahibi servis, Saga’nın yürütme durumunu kalıcı olarak saklar ve geri okur. Gömülü koordinatör, bu servisin yaşam döngüsüne bağlıdır.</dd></div>
+              <div><dt>Tanımlar ve uyumluluk</dt><dd>Tanımları yürütmeden önce doğrulayın ve sürüm kimliklerini yönetin. Servisler arasında mesaj sözleşmelerini ve ilişkilendirme üst verilerini koruyun. Katılımcılar bu sözleşmelere uyarak farklı teknolojilerle geliştirilebilir.</dd></div>
+              <div><dt>Uzak süreç görünürlüğü ve erişim</dt><dd>Kaynak, uzak çağrının gözlemlediği son durumunu gösterir. Uzak Saga, yeni bir gözlem kaynağa ulaşmadan ilerleyebilir. Alanlar arası keşifte kimlik doğrulama ve yetkilendirme açık tasarım konularıdır.</dd></div>
+              <div><dt>Sürüm geçişi ve üretim ortamı değerlendirmesi</dt><dd>Farklı sürümlerin eşzamanlı yürütülmesi ve etkin Saga örneklerinin yeni tanımlara taşınması tez kapsamı dışındadır. Üretim ortamında performans ve ölçeklenebilirlik değerlendirilmemiştir.</dd></div>
+            </dl>
+          </section>
+      </div>
+
+      <section class="prototype" aria-labelledby="prototype">
+        <h2 id="prototype"><span class="section-number">07</span>Prototip ve SagaFlow</h2>
+        <p>E-ticaret prototipinde Order, Return ve Procurement, yeniden kullanılabilir .NET kütüphanelerinden oluşan SagaFlow ile kendi Saga’larını koordine eder. Procurement, Order’ı alanlar arası çağrıyla başlatır. Python ile geliştirilen Notification katılımcısı aynı komut ve sonuç sözleşmelerini kullanır.</p>
+        <p class="prototype-links"><a href="https://github.com/kkaradag2/SagaFlow/tree/main/Sample">GitHub’da prototip kaynak kodu</a><a href="https://github.com/kkaradag2/SagaFlow">SagaFlow deposu</a></p>
+      </section>
+
+      <footer class="site-footer">
+        <p>Mimari ve Şekil 5.1–5.9, Kemal Karadağ’ın Yeditepe Üniversitesindeki 2026 tarihli yüksek lisans tezinin 5. bölümünden alınmıştır. Prototip ve SagaFlow 6. bölümde, kapsam ve sınırlamalar 7. bölümde ele alınır.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
